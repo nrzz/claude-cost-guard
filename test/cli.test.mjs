@@ -685,6 +685,41 @@ test("budget check --file reports a problem in the named file and exits 1", asyn
   } finally { box.cleanup(); }
 });
 
+test("budget check --file names the checked file when it has a problem", async () => {
+  const box = sandbox();
+  try {
+    const other = path.join(box.root, "dotfiles", "claude");
+    fs.mkdirSync(other, { recursive: true });
+    fs.writeFileSync(path.join(other, "team-budgets.json"), JSON.stringify({
+      version: 1,
+      global: { daily: { unit: "usd", amount: 15 }, mode: "block" },
+    }));
+    const file = path.join(other, "team-budgets.json");
+    const text = await budget(box, "check", "--file", file);
+    assert.equal(text.code, 1);
+    assert.deepEqual(text.out.split("\n"), [
+      "team-budgets.json: 1 setting cannot be read as written.",
+      '  global.mode is "block", which is neither "hard" nor "soft", so the budget is soft.',
+    ]);
+  } finally { box.cleanup(); }
+});
+
+test("budget check --file names the checked file when it is clean", async () => {
+  const box = sandbox();
+  try {
+    const other = path.join(box.root, "dotfiles", "claude");
+    fs.mkdirSync(other, { recursive: true });
+    fs.writeFileSync(path.join(other, "team-budgets.json"), JSON.stringify({
+      version: 1,
+      global: { daily: { unit: "usd", amount: 15 }, mode: "soft" },
+    }));
+    const file = path.join(other, "team-budgets.json");
+    const text = await budget(box, "check", "--file", file);
+    assert.equal(text.code, 0, text.err);
+    assert.equal(text.out, "team-budgets.json: every setting is read as written (1 budget).");
+  } finally { box.cleanup(); }
+});
+
 test("budget check --file takes a relative path from the current folder", async () => {
   const box = sandbox();
   try {

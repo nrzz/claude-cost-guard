@@ -4,6 +4,9 @@ All notable changes to Claude cost guard are written here. The format follows [K
 
 ## [Unreleased]
 
+- `budget check --file <path>` now names the file that was read in its human-readable count lines: `team-budgets.json: 1 setting cannot be read as written.` instead of the old `budgets.json: ...`, so a CI log checking several files says which one has the problem. Without `--file` the lines still say `budgets.json:` as before, and the "is not valid JSON" line and `--json` output are unchanged.
+- Contributed for the good first issue [#22](https://github.com/nrzz/claude-cost-guard/issues/22).
+
 ## [1.6.0] - 2026-12-01
 
 - `budget check --file <path>` checks a `budgets.json` before it is installed, for example the one in a dotfiles repository, instead of the installed file: the same problems in the same order, printed one per line after the count line, and the same exit codes (0 when every setting reads as written, 1 when there is a problem or the file is not valid JSON). `--json` prints `{ ok, file, invalid, problems, budgets }` with `file` set to that path. A relative path is resolved from the current folder. A path that is not there is refused (`--file <path>: no such file.`), and so is a folder (`--file <path>: a folder, not a file.`), since either would pass as a file with no budgets; `--file` without a value is refused like any other flag missing its value, and `--file` with any budget command other than `check` is refused (`--file works with budget check only.`). Nothing is written, and the installed file is not opened.
