@@ -49,7 +49,7 @@ Budgets (dollars at API list prices, or fresh tokens: input + output + cache wri
   claude-cost-guard budget check [--file <path>] [--json]
   claude-cost-guard budget clear [--project <dir> | --all] [--model <family>] [--daily] [--weekly]
   claude-cost-guard budget extend <amount> [--project <dir> | --all] [--model <family>]     raises today's limits; gone at midnight
-  amounts: 15usd or '$15' (quote it: shells expand $15), 3M or 500k tokens
+  amounts: 15usd or '$15' (quote it: shells expand $15), 3M or 500k for tokens
   soft (default) warns at 50%, 80% and 100%; hard also blocks new prompts at 100%
 
 Look
@@ -272,9 +272,10 @@ function validateFlags(name, flags, positionals, spelled = [], values = []) {
   const given = command === "budget clear" ? flags.flatMap((f, i) => (["daily", "weekly"].includes(f) && typeof values[i] === "string" ? [values[i]] : [])) : [];
   const words = [...given, ...positionals.slice(name === "budget" ? 1 : 0)];
   const taken = name === "budget" && sub === "extend" ? 1 : 0;
+  const takesAmount = name === "budget" && (sub === "set" || sub === "extend");
   for (const word of words.slice(taken)) {
     const flag = word.replace(/^-+/, ""); // "daily" and "-daily" (after "--") are --daily without its dashes
-    const unit = taken && /^(tokens?|usd)$/i.test(word); // "budget extend 1M tokens", as its own "How much?" line could be read
+    const unit = takesAmount && /^(tokens?|usd)$/i.test(word);
     const hint = allowed.includes(flag) && flag !== "help" ? (word.startsWith("--") ? ` Put it before "--".` : ` Did you mean "--${flag}"?`) : unit ? ` Write the amount as one word, such as 1M or 5usd.` : taken ? ` It takes one amount.` : "";
     throw new UserError(`Unexpected word "${word}" for "${command}".${hint}`);
   }
