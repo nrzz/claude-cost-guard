@@ -93,6 +93,24 @@ test("budget set refuses a trailing hard without saving a soft budget", async ()
   } finally { box.cleanup(); }
 });
 
+test("budget set suggests one word for amounts without writing a budget", async () => {
+  const box = sandbox();
+  try {
+    for (const [amountFlags, unit] of [
+      [["--daily", "500k", "tokens"], "tokens"],
+      [["--daily", "15", "usd"], "usd"],
+      [["--weekly", "3M", "Tokens", "--daily", "5usd"], "Tokens"],
+      [["--weekly", "3M", "token"], "token"],
+    ]) {
+      const r = await budget(box, "set", ...amountFlags);
+      assert.deepEqual(r, { code: 1, out: "", err: `Unexpected word "${unit}" for "budget set". Write the amount as one word, such as 1M or 5usd.` });
+      assert.equal(fs.existsSync(box.guard), false, "no budget, index or state was written");
+    }
+    const show = await budget(box, "show", "tokens");
+    assert.deepEqual(show, { code: 1, out: "", err: 'Unexpected word "tokens" for "budget show".' });
+  } finally { box.cleanup(); }
+});
+
 test("report refuses a bare number instead of silently showing seven days", async () => {
   const box = sandbox();
   try {
