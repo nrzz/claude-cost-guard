@@ -531,6 +531,7 @@ test("budget set says what is wrong with what you typed", async () => {
     const cases = [
       [["set"], /Give a limit: --daily <amount> and\/or --weekly/],
       [["set", "--daily", "15"], /"15" is not an amount: dollars or tokens\?.*quote it \('\$15'\) or write 15usd/s],
+      [["set", "--weekly", "40"], /^"40" is not an amount: dollars or tokens\? Write 40usd or '\$40' for dollars, or 40k or 40M for tokens\.\n.*quote it \('\$40'\) or write 40usd/s],
       [["set", "--daily"], /--daily needs a value, for example --daily 15usd/],
       [["set", "--weekly", "abc"], /"abc" is not an amount/],
       [["set", "--daily", "0usd"], /must be more than 0/],
@@ -828,7 +829,7 @@ test("budget extend: errors", async () => {
     const wrong = await budget(box, "extend", "1M");
     assert.equal(wrong.code, 1);
     assert.match(wrong.err, /No budget there is counted in tokens, so 1M tokens cannot be added/);
-    assert.match((await budget(box, "extend", "5")).err, /dollars or tokens\?/);
+    assert.match((await budget(box, "extend", "5")).err, /"5" is not an amount: dollars or tokens\? Write 5usd or '\$5' for dollars, or 5k or 5M for tokens\./);
     await budget(box, "set", "--daily", "5usd", "--project", ALPHA);
     assert.deepEqual((await budget(box, "extend", "1usd", "--project", ALPHA)).code, 0);
     const b = loadBudgets(box.cfg);

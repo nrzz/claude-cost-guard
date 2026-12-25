@@ -93,6 +93,8 @@ test("amounts: dollars and tokens in the forms people type", () => {
     assert.throws(() => parseAmount(text), UserError, JSON.stringify(text));
   }
   assert.throws(() => parseAmount("15"), /dollars or tokens/, "a bare number could be either");
+  assert.throws(() => parseAmount("40"), { message: `"40" is not an amount: dollars or tokens? Write 40usd or '$40' for dollars, or 40k or 40M for tokens.\n  A bare $40 is expanded by bash, zsh and PowerShell before this tool sees it, so quote it ('$40') or write 40usd.` });
+  assert.throws(() => parseAmount("..."), { message: /^"\.\.\." is not an amount\. Write dollars as \$15 or 15usd/ }, "dots alone are not a number");
   assert.throws(() => parseAmount("5"), /quote it|15usd/, "and the error explains the shell problem with $15");
 });
 

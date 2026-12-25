@@ -4,6 +4,8 @@ All notable changes to Claude cost guard are written here. The format follows [K
 
 ## [Unreleased]
 
+- A bare number is refused with its own number in the examples and no stray `?.`: `budget set --weekly 40` says `"40" is not an amount: dollars or tokens? Write 40usd or '$40' for dollars, or 40k or 40M for tokens.`, and the line about quoting `$` uses 40 too. Text such as `...` keeps the general message. The command still exits 1 and writes nothing.
+
 ## [1.6.2] - 2026-12-25
 
 - `budget set` says to write the amount as one word when the unit was typed as a word of its own, as `budget extend` does: `budget set --daily 500k tokens` ends with `Write the amount as one word, such as 1M or 5usd.` The help's amounts line now says `3M or 500k for tokens`, and the README says to write an amount as one word. Such a command still stops with exit code 1 and saves nothing.
