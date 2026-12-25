@@ -275,7 +275,7 @@ function validateFlags(name, flags, positionals, spelled = [], values = []) {
   const takesAmount = name === "budget" && (sub === "set" || sub === "extend");
   for (const word of words.slice(taken)) {
     const flag = word.replace(/^-+/, ""); // "daily" and "-daily" (after "--") are --daily without its dashes
-    const unit = takesAmount && /^(tokens?|usd)$/i.test(word);
+    const unit = takesAmount && /^(tok|toks|tokens?|usd|dollars?)$/i.test(word);
     const hint = allowed.includes(flag) && flag !== "help" ? (word.startsWith("--") ? ` Put it before "--".` : ` Did you mean "--${flag}"?`) : unit ? ` Write the amount as one word, such as 1M or 5usd.` : taken ? ` It takes one amount.` : "";
     throw new UserError(`Unexpected word "${word}" for "${command}".${hint}`);
   }

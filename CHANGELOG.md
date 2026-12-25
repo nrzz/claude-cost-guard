@@ -4,7 +4,11 @@ All notable changes to Claude cost guard are written here. The format follows [K
 
 ## [Unreleased]
 
-- `budget set` suggests writing amounts as one word when a separate unit such as `tokens` or `usd` is rejected. Help now says `3M or 500k for tokens`. Invalid commands still exit 1 without saving a budget.
+## [1.6.2] - 2026-12-25
+
+- `budget set` says to write the amount as one word when the unit was typed as a word of its own, as `budget extend` does: `budget set --daily 500k tokens` ends with `Write the amount as one word, such as 1M or 5usd.` The help's amounts line now says `3M or 500k for tokens`, and the README says to write an amount as one word. Such a command still stops with exit code 1 and saves nothing.
+- Both commands give that hint for every unit word an amount takes: `dollar`, `dollars`, `tok` and `toks` as well as `usd`, `token` and `tokens`.
+- Contributed by [@friedman-max](https://github.com/friedman-max) in [#26](https://github.com/nrzz/claude-cost-guard/pull/26), for the good first issue [#25](https://github.com/nrzz/claude-cost-guard/issues/25). The words `dollar`, `dollars`, `tok` and `toks` were added in the release.
 
 ## [1.6.1] - 2026-12-05
 
@@ -66,6 +70,7 @@ All notable changes to Claude cost guard are written here. The format follows [K
 - First release: daily and weekly budgets in dollars or fresh tokens, zero-token warnings at 50%, 80% and 100%, hard mode, an incremental index under a time budget, report, today and statusline; a plugin.
 - Hard mode never blocks slash commands or `!` shell commands; drive-letter project paths work on macOS and Linux (caught by CI).
 
+[1.6.2]: https://github.com/nrzz/claude-cost-guard/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/nrzz/claude-cost-guard/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/nrzz/claude-cost-guard/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/nrzz/claude-cost-guard/compare/v1.5.1...v1.5.2

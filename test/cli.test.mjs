@@ -101,6 +101,10 @@ test("budget set suggests one word for amounts without writing a budget", async 
       [["--daily", "15", "usd"], "usd"],
       [["--weekly", "3M", "Tokens", "--daily", "5usd"], "Tokens"],
       [["--weekly", "3M", "token"], "token"],
+      [["--daily", "15", "dollars"], "dollars"],
+      [["--daily", "15", "Dollar"], "Dollar"],
+      [["--daily", "500k", "tok"], "tok"],
+      [["--daily", "500k", "toks"], "toks"],
     ]) {
       const r = await budget(box, "set", ...amountFlags);
       assert.deepEqual(r, { code: 1, out: "", err: `Unexpected word "${unit}" for "budget set". Write the amount as one word, such as 1M or 5usd.` });
@@ -251,11 +255,11 @@ test("help, version, and unknown commands", async () => {
     for (const args of [[], ["help"], ["--help"], ["-h"], ["report", "--help"]]) {
       const r = await cli(box, args);
       assert.equal(r.code, 0, args.join(" "));
-      assert.match(r.out, /claude-cost-guard 1\.6\.1: daily and weekly token budgets/);
+      assert.match(r.out, /claude-cost-guard 1\.6\.2: daily and weekly token budgets/);
       assert.match(r.out, /budget set --daily <amount>/);
       assert.match(r.out, /CLAUDE_COST_GUARD_OFF=1/);
     }
-    for (const args of [["--version"], ["version"], ["-v"]]) assert.deepEqual(await cli(box, args), { code: 0, out: "1.6.1", err: "" });
+    for (const args of [["--version"], ["version"], ["-v"]]) assert.deepEqual(await cli(box, args), { code: 0, out: "1.6.2", err: "" });
     const help = await cli(box, ["help"]);
     for (const command of ["help", "--help", "-h"]) {
       for (const flag of ["--help", "-h"]) assert.deepEqual(await cli(box, [command, flag]), help, `${command} ${flag}`);
