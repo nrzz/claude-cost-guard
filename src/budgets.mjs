@@ -12,15 +12,18 @@ const NUM = String.raw`(\d[\d,]*(?:\.\d+)?|\.\d+)`;
 const USD_RE = new RegExp(`^(?:\\$\\s*${NUM}|${NUM}\\s*(?:usd|dollars?))$`, "i");
 const TOKENS_RE = new RegExp(`^${NUM}\\s*([kmb])?\\s*(?:tok|toks|token|tokens)?$`, "i");
 
+const BARE = Symbol("bare number");
 /**
  * "$15", "15usd", "$15.50" -> {unit: "usd", amount}; "3M", "500k", "1.5M", "3M tokens" -> {unit: "tokens", amount}.
  * A bare number is refused: it could be either.
  */
 export function parseAmount(text) {
   const raw = String(text ?? "").trim();
-  const bad = (why) => new UserError(
-    `"${raw}" is not an amount${why ? `: ${why}` : ""}. Write dollars as $15 or 15usd and tokens as 3M or 500k.\n`
-    + "  A bare $15 is expanded by bash, zsh and PowerShell before this tool sees it, so quote it ('$15') or write 15usd.");
+  const bad = (why, example = "15") => new UserError(
+    (why === BARE
+      ? `"${raw}" is not an amount: dollars or tokens? Write ${raw}usd or '$${raw}' for dollars, or ${raw}k or ${raw}M for tokens.\n`
+      : `"${raw}" is not an amount${why ? `: ${why}` : ""}. Write dollars as $15 or 15usd and tokens as 3M or 500k.\n`)
+    + `  A bare $${example} is expanded by bash, zsh and PowerShell before this tool sees it, so quote it ('$${example}') or write ${example}usd.`);
   if (!raw) throw bad("it is empty");
   let amount;
   let unit;
@@ -33,7 +36,8 @@ export function parseAmount(text) {
     const mult = { k: 1e3, m: 1e6, b: 1e9 }[(m[2] || "").toLowerCase()] || 1;
     amount = Math.round(Number(m[1].replace(/,/g, "")) * mult);
   } else {
-    throw bad(/^[\d.,]+$/.test(raw) ? "dollars or tokens?" : "");
+    const bare = /^[\d.,]+$/.test(raw) && /\d/.test(raw);
+    throw bare ? bad(BARE, raw) : bad("");
   }
   if (!Number.isFinite(amount) || amount <= 0) throw bad("it must be more than 0");
   if (amount > 1e12) throw bad("that is too large");
